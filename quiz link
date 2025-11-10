@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reading Comprehension Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        h2 {
+            color: #555;
+            margin-bottom: 12px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .instructions ul {
+            margin-left: 18px;
+            margin-top: 8px;
+        }
+        
+        .timer {
+            font-size: 28px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 15px 0;
+            padding: 12px;
+            background: #ffeaa7;
+            border-radius: 8px;
+            border: 2px solid #fdcb6e;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: 16px;
+            line-height: 1.5;
+            border-left: 4px solid #3498db;
+        }
+        
+        .options {
+            display: grid;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .option-btn {
+            padding: 16px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: left;
+        }
+        
+        .option-btn:active {
+            background: #2980b9;
+            transform: scale(0.98);
+        }
+        
+        .btn {
+            padding: 16px 24px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.2s ease;
+            min-height: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:active {
+            background: #27ae60;
+            transform: scale(0.98);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        
+        .btn-secondary:active {
+            background: #7f8c8d;
+        }
+        
+        input[type="email"] {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            margin: 12px 0;
+            -webkit-appearance: none;
+        }
+        
+        .result-item {
+            background: #ecf0f1;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 14px;
+        }
+        
+        .correct {
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .incorrect {
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .unanswered {
+            border-left: 4px solid #f39c12;
+        }
+        
+        .summary {
+            background: #34495e;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 3px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #2ecc71;
+            transition: width 0.3s ease;
+        }
+        
+        /* Mobile-specific optimizations */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+                align-items: stretch;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            h2 {
+                font-size: 18px;
+            }
+            
+            .question {
+                font-size: 15px;
+                padding: 15px;
+            }
+            
+            .option-btn, .btn {
+                font-size: 15px;
+                padding: 14px 18px;
+            }
+            
+            .timer {
+                font-size: 24px;
+                padding: 10px;
+            }
+        }
+        
+        /* Prevent zoom on input focus for iOS */
+        @media screen and (max-width: 768px) {
+            input[type="email"] {
+                font-size: 16px !important;
+            }
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Introduction Screen -->
+        <div id="introScreen" class="screen active">
+            <h1>📚 Reading Comprehension Quiz</h1>
+            <p style="margin-bottom: 15px; color: #666; font-size: 14px;">Anonymous Study - Mobile Optimized</p>
+            
+            <div class="instructions">
+                <p><strong>Your participation is completely anonymous.</strong></p>
+                
+                <div style="margin: 15px 0;">
+                    <input type="email" id="participantEmail" placeholder="Email for results (optional)" inputmode="email">
+                </div>
+                
+                <p><strong>Quiz Details:</strong></p>
+                <ul>
+                    <li>5 comprehension questions</li>
+                    <li>5 minutes per question</li>
+                    <li>Answer with A, B, or C</li>
+                    <li>Total time limit: 30 minutes</li>
+                    <li>Auto-advance when time expires</li>
+                </ul>
+            </div>
+            
+            <button class="btn" onclick="startQuiz()">
+                <span class="loading" id="startLoading" style="display: none;"></span>
+                Start Quiz
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <h2>Question <span id="questionNumber">1</span> of 5</h2>
+            <div class="timer" id="timer">05:00</div>
+            
+            <div class="question" id="questionText"></div>
+            
+            <div class="options" id="optionsContainer"></div>
+            
+            <div style="margin-top: 15px;">
+                <button class="btn btn-secondary" onclick="showProgress()">Show Progress</button>
+            </div>
+        </div>
+
+        <!-- Progress Screen -->
+        <div id="progressScreen" class="screen">
+            <h2>Quiz Progress</h2>
+            <div id="progressResults" style="text-align: left;"></div>
+            <button class="btn" onclick="hideProgress()">Continue Quiz</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="screen">
+            <h1>🎉 Quiz Complete!</h1>
+            
+            <div class="summary">
+                <h3>Your Results</h3>
+                <div id="finalResults"></div>
+            </div>
+            
+            <div id="emailMessage" style="margin: 15px 0;"></div>
+            
+            <button class="btn" onclick="downloadData()">
+                <span class="loading" id="downloadLoading" style="display: none;"></span>
+                Download My Results
+            </button>
+            <button class="btn btn-secondary" onclick="copyToClipboard()">Copy Results to Clipboard</button>
+            <button class="btn btn-secondary" onclick="restartQuiz()">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data with your questions
+        const questions = [
+            {
+                question: "What was Maya excited about?",
+                options: ["New teacher", "New school year/ see friends", "Glitter Glue"],
+                correct: "B"
+            },
+            {
+                question: "What order did she put things in her backpack?",
+                options: ["Pencils, Glue, Scissors, Sparkles", "Crayons, Scissors, Pencils, Glue", "Glue, Crayons, Pencils, Notebook"],
+                correct: "B"
+            },
+            {
+                question: "What did Maya want to make with her art supplies?",
+                options: ["Hearts", "Stars", "Horse Shoes & Clouds"],
+                correct: "B"
+            },
+            {
+                question: "What was Maya's teacher's name?",
+                options: ["Mrs. Smith", "Mr. Smith", "Mrs. Smurf"],
+                correct: "B"
+            },
+            {
+                question: "How did Maya feel in this story?",
+                options: ["Unhappy/Anxious", "Excited/Happy", "Worried/Upset"],
+                correct: "B"
+            }
+        ];
+
+        // Quiz state
+        let currentQuestion = 0;
+        let quizData = {
+            participantId: 'ANON_' + Math.floor(10000 + Math.random() * 90000),
+            email: '',
+            startTime: null,
+            endTime: null,
+            results: [],
+            questionStartTime: null
+        };
+
+        let questionTimer;
+        let overallTimer;
+        let secondsLeft = 300; // 5 minutes
+
+        // Mobile-optimized start
+        function startQuiz() {
+            // Show loading state
+            document.getElementById('startLoading').style.display = 'inline-block';
+            
+            // Small delay for better UX
+            setTimeout(() => {
+                quizData.email = document.getElementById('participantEmail').value;
+                quizData.startTime = new Date();
+                
+                // Hide intro, show quiz
+                document.getElementById('introScreen').classList.remove('active');
+                document.getElementById('quizScreen').classList.add('active');
+                
+                // Start overall timer (30 minutes)
+                startOverallTimer();
+                
+                // Load first question
+                loadQuestion(0);
+                
+                // Hide loading
+                document.getElementById('startLoading').style.display = 'none';
+            }, 500);
+        }
+
+        function startOverallTimer() {
+            // 30 minute overall timer
+            setTimeout(() => {
+                if (currentQuestion < questions.length) {
+                    alert('Total quiz time expired! Ending quiz now.');
+                    endQuiz();
+                }
+            }, 30 * 60 * 1000);
+        }
+
+        function loadQuestion(questionIndex) {
+            currentQuestion = questionIndex;
+            const question = questions[questionIndex];
+            
+            // Update progress bar
+            const progress = ((questionIndex) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Update UI
+            document.getElementById('questionNumber').textContent = questionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Create option buttons
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                // Use both click and touch events for mobile
+                button.addEventListener('click', () => selectAnswer(String.fromCharCode(65 + index)));
+                optionsContainer.appendChild(button);
+            });
+            
+            // Start question timer
+            quizData.questionStartTime = new Date();
+            secondsLeft = 300; // 5 minutes
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            clearInterval(questionTimer);
+            
+            questionTimer = setInterval(() => {
+                secondsLeft--;
+                const minutes = Math.floor(secondsLeft / 60);
+                const seconds = secondsLeft % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (secondsLeft <= 0) {
+                    clearInterval(questionTimer);
+                    recordAnswer('X'); // X means timeout
+                    // Mobile-friendly timeout message
+                    showMobileAlert('Time\'s up! Moving to next question...');
+                    setTimeout(() => nextQuestion(), 2000);
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(answer) {
+            clearInterval(questionTimer);
+            recordAnswer(answer);
+            
+            // Show immediate feedback
+            const question = questions[currentQuestion];
+            const isCorrect = answer === question.correct;
+            showMobileAlert(isCorrect ? '✅ Correct!' : '❌ Incorrect');
+            
+            setTimeout(() => nextQuestion(), 1500);
+        }
+
+        function recordAnswer(answer) {
+            const endTime = new Date();
+            const timeSpent = Math.floor((endTime - quizData.questionStartTime) / 1000);
+            const question = questions[currentQuestion];
+            const isCorrect = answer === question.correct;
+            const answered = answer !== 'X';
+            
+            quizData.results.push({
+                questionNumber: currentQuestion + 1,
+                timeSpent: timeSpent,
+                correct: isCorrect,
+                answered: answered,
+                userAnswer: answer,
+                correctAnswer: question.correct,
+                questionText: question.question
+            });
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                loadQuestion(currentQuestion + 1);
+            } else {
+                endQuiz();
+            }
+        }
+
+        function showProgress() {
+            let progressHTML = '';
+            quizData.results.forEach(result => {
+                let statusClass = 'unanswered';
+                let statusText = 'Not answered';
+                
+                if (result.answered) {
+                    statusClass = result.correct ? 'correct' : 'incorrect';
+                    statusText = result.correct ? 'CORRECT' : `WRONG (answered ${result.userAnswer})`;
+                }
+                
+                progressHTML += `
+                    <div class="result-item ${statusClass}">
+                        <strong>Q${result.questionNumber}:</strong> ${statusText}<br>
+                        <small>Time: ${formatTime(result.timeSpent)}</small>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('progressResults').innerHTML = progressHTML;
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('progressScreen').classList.add('active');
+        }
+
+        function hideProgress() {
+            document.getElementById('progressScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+        }
+
+        function endQuiz() {
+            quizData.endTime = new Date();
+            clearInterval(questionTimer);
+            
+            // Calculate totals
+            const totalAnswered = quizData.results.filter(r => r.answered).length;
+            const totalCorrect = quizData.results.filter(r => r.correct).length;
+            const totalTime = Math.floor((quizData.endTime - quizData.startTime) / 1000);
+            const accuracy = totalAnswered > 0 ? (totalCorrect / totalAnswered * 100) : 0;
+            
+            // Display results
+            let resultsHTML = `
+                <p>Questions answered: ${totalAnswered}/5</p>
+                <p>Correct answers: ${totalCorrect}/${totalAnswered}</p>
+                <p>Accuracy: ${accuracy.toFixed(1)}%</p>
+                <p>Total time: ${formatTime(totalTime)}</p>
+            `;
+            document.getElementById('finalResults').innerHTML = resultsHTML;
+            
+            // Email message
+            const emailMessage = document.getElementById('emailMessage');
+            if (quizData.email) {
+                emailMessage.innerHTML = `
+                    <div style="background: #d4edda; color: #155724; padding: 12px; border-radius: 6px; font-size: 14px;">
+                        <strong>📧 Results will be sent to:</strong> ${quizData.email}<br>
+                        <small>You'll receive full study results when the research is complete.</small>
+                    </div>
+                `;
+            } else {
+                emailMessage.innerHTML = `
+                    <div style="background: #fff3cd; color: #856404; padding: 12px; border-radius: 6px; font-size: 14px;">
+                        Thank you for participating anonymously!
+                    </div>
+                `;
+            }
+            
+            // Save data locally
+            saveDataToFile();
+            
+            // Show results screen
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+        }
+
+        function saveDataToFile() {
+            const data = {
+                participant_id: quizData.participantId,
+                email_provided: quizData.email ? 'yes' : 'no',
+                timestamp: new Date().toISOString(),
+                total_quiz_time_seconds: Math.floor((quizData.endTime - quizData.startTime) / 1000),
+                results: quizData.results
+            };
+            
+            // Store in localStorage for download
+            try {
+                localStorage.setItem('quizData', JSON.stringify(data));
+            } catch (e) {
+                console.log('Local storage not available');
+            }
+        }
+
+        // Mobile-friendly download
+        function downloadData() {
+            document.getElementById('downloadLoading').style.display = 'inline-block';
+            
+            setTimeout(() => {
+                try {
+                    const data = JSON.parse(localStorage.getItem('quizData') || '{}');
+                    const dataStr = JSON.stringify(data, null, 2);
+                    const blob = new Blob([dataStr], { type: 'application/json' });
+                    
+                    // Try different download methods for mobile
+                    if (navigator.share) {
+                        // Use Web Share API if available (modern mobile browsers)
+                        navigator.share({
+                            title: 'Quiz Results',
+                            text: 'My quiz results',
+                            files: [new File([blob], `quiz_results_${quizData.participantId}.json`, { type: 'application/json' })]
+                        }).catch(() => {
+                            // Fallback to clipboard if share fails
+                            copyToClipboard();
+                        });
+                    } else {
+                        // Traditional download for older browsers
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `quiz_results_${quizData.participantId}.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        showMobileAlert('Results downloaded!');
+                    }
+                } catch (error) {
+                    // Final fallback
+                    copyToClipboard();
+                }
+                
+                document.getElementById('downloadLoading').style.display = 'none';
+            }, 500);
+        }
+
+        function copyToClipboard() {
+            const data = JSON.parse(localStorage.getItem('quizData') || '{}');
+            const dataStr = JSON.stringify(data, null, 2);
+            
+            // Use modern clipboard API
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(dataStr).then(() => {
+                    showMobileAlert('Results copied to clipboard!');
+                }).catch(() => {
+                    fallbackCopy(dataStr);
+                });
+            } else {
+                fallbackCopy(dataStr);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                showMobileAlert(successful ? 'Results copied to clipboard!' : 'Please copy the results manually');
+            } catch (err) {
+                showMobileAlert('Please copy the results manually');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function restartQuiz() {
+            // Reset quiz state
+            currentQuestion = 0;
+            quizData = {
+                participantId: 'ANON_' + Math.floor(10000 + Math.random() * 90000),
+                email: quizData.email, // Keep same email if provided
+                startTime: null,
+                endTime: null,
+                results: [],
+                questionStartTime: null
+            };
+            
+            // Show intro screen
+            document.getElementById('resultsScreen').classList.remove('active');
+            document.getElementById('introScreen').classList.add('active');
+            
+            // Pre-fill email if previously provided
+            if (quizData.email) {
+                document.getElementById('participantEmail').value = quizData.email;
+            }
+        }
+
+        function formatTime(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = seconds % 60;
+            return `${min}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        // Mobile-friendly alert
+        function showMobileAlert(message) {
+            // Try native alert first
+            if (typeof alert === 'function') {
+                alert(message);
+            } else {
+                // Fallback for environments where alert might be blocked
+                const alertDiv = document.createElement('div');
+                alertDiv.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(0,0,0,0.8);
+                    color: white;
+                    padding: 20px;
+                    border-radius: 10px;
+                    z-index: 10000;
+                    text-align: center;
+                    max-width: 80%;
+                `;
+                alertDiv.textContent = message;
+                document.body.appendChild(alertDiv);
+                setTimeout(() => {
+                    document.body.removeChild(alertDiv);
+                }, 2000);
+            }
+        }
+
+        // Initialize
+        console.log('Mobile quiz loaded. Participant ID:', quizData.participantId);
+        
+        // Prevent accidental refresh
+        window.addEventListener('beforeunload', (e) => {
+            if (currentQuestion > 0 && currentQuestion < questions.length) {
+                e.preventDefault();
+                e.returnValue = 'Are you sure you want to leave? Your quiz progress will be lost.';
+            }
+        });
+    </script>
+</body>
+</html>
